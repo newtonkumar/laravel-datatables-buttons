@@ -728,6 +728,16 @@ abstract class DataTable implements DataTableButtons
             return new FastExcel(queryGenerator($dataTable));
         }
 
+        if ($dataTable instanceof QueryDataTable) {
+            $queryGenerator = function ($dataTable) {
+                foreach ($dataTable->getFilteredQuery()->cursor() as $row) {
+                    yield $row;
+                }
+            };
+
+            return new FastExcel($queryGenerator($dataTable));
+        }
+
         return new FastExcel($this->convertToLazyCollection($dataTable->toArray()['data']));
     }
 }
